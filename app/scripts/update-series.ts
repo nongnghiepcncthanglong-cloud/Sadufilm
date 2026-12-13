@@ -1,0 +1,4 @@
+import { prisma } from '../src/lib/prisma';
+const names=['Con bạc sống lại','Đồ bỏ đi','Giao kèo cuối cùng','Không được vào nhà','Tung hô','Mẹ dâu cháy','Hà Thơ','Tờ giấy nợ','Phiên chợ đầu','Cô rác giữa chợ','Không thơm không lấy tiền'];
+async function main(){const movie=await prisma.movie.findFirstOrThrow({where:{title:'Trở Lại 1992'},include:{episodes:true}});for(let i=0;i<names.length;i++){const n=i+1,e=movie.episodes.find(x=>x.number===n);if(e)await prisma.episode.update({where:{id:e.id},data:{title:names[i]}});else{const media=await prisma.mediaAsset.create({data:{filename:`local/tap-${n}.mp4`,originalName:`Tập ${n}`,mimeType:'video/mp4',size:0n,path:`local/tap-${n}.mp4`,status:'READY'}});await prisma.episode.create({data:{movieId:movie.id,number:n,title:names[i],mediaId:media.id}})}}}
+main().finally(()=>prisma.$disconnect());

@@ -1,0 +1,1 @@
+'use client'; export function ShareButton(){return <button className="button" onClick={()=>navigator.share?navigator.share({title:document.title,url:location.href}):navigator.clipboard.writeText(location.href)}>↗ Chia sẻ phim</button>}

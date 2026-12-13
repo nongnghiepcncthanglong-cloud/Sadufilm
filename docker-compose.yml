@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: sadufilm, POSTGRES_PASSWORD: sadufilm, POSTGRES_DB: sadufilm }
+    volumes: [ postgres_data:/var/lib/postgresql/data ]
+    ports: [ "5432:5432" ]
+    healthcheck: { test: ["CMD-SHELL","pg_isready -U sadufilm"], interval: 5s, timeout: 3s, retries: 15 }
+  web:
+    build: ./app
+    env_file: ./app/.env
+    environment: { DATABASE_URL: postgresql://sadufilm:sadufilm@db:5432/sadufilm?schema=public, STORAGE_LOCAL_PATH: /data }
+    ports: [ "3000:3000" ]
+    volumes: [ video_data:/data ]
+    depends_on: { db: { condition: service_healthy } }
+  worker:
+    build: ./app
+    command: sh -c "npx prisma db push && npm run worker"
+    env_file: ./app/.env
+    environment: { DATABASE_URL: postgresql://sadufilm:sadufilm@db:5432/sadufilm?schema=public, STORAGE_LOCAL_PATH: /data }
+    volumes: [ video_data:/data ]
+    depends_on: { db: { condition: service_healthy } }
+volumes: { postgres_data: {}, video_data: {} }

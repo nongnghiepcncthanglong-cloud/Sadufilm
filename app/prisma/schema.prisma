@@ -1,0 +1,123 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+enum Role {
+ SUPER_ADMIN
+ ADMIN
+ EDITOR
+ VIEWER
+}
+enum MovieStatus {
+ DRAFT
+ PUBLISHED
+ HIDDEN
+}
+enum MediaStatus {
+ UPLOADING
+ UPLOADED
+ QUEUED
+ PROCESSING
+ READY
+ FAILED
+}
+model User {
+ id String @id @default(cuid())
+ name String?
+ email String @unique
+ passwordHash String
+ role Role @default(VIEWER)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ favorites Favorite[]
+ history WatchHistory[]
+ audit AuditLog[]
+}
+model Movie {
+ id String @id @default(cuid())
+ title String
+ description String?
+ year Int?
+ type String @default("MOVIE")
+ status MovieStatus @default(DRAFT)
+ isPrivate Boolean @default(true)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ genres MovieGenre[]
+ episodes Episode[]
+ @@index([status, updatedAt])
+}
+model Genre {
+ id String @id @default(cuid())
+ name String @unique
+ slug String @unique
+ movies MovieGenre[]
+}
+model MovieGenre {
+ movieId String
+ genreId String
+ movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+ genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+ @@id([movieId, genreId])
+}
+model Episode {
+ id String @id @default(cuid())
+ movieId String
+ title String
+ number Int @default(1)
+ movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+ mediaId String? @unique
+ media MediaAsset? @relation(fields: [mediaId], references: [id])
+ @@unique([movieId, number])
+}
+model MediaAsset {
+ id String @id @default(cuid())
+ filename String
+ originalName String
+ mimeType String
+ size BigInt
+ status MediaStatus @default(UPLOADED)
+ path String
+ thumbnailPath String?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ episode Episode?
+ job ProcessingJob?
+ @@index([status])
+}
+model ProcessingJob {
+ id String @id @default(cuid())
+ mediaId String @unique
+ media MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+ status MediaStatus @default(QUEUED)
+ progress Int @default(0)
+ error String?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+model WatchHistory {
+ userId String
+ movieId String
+ position Int @default(0)
+ updatedAt DateTime @updatedAt
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ @@id([userId, movieId])
+}
+model Favorite {
+ userId String
+ movieId String
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ @@id([userId, movieId])
+}
+model AuditLog {
+ id String @id @default(cuid())
+ userId String?
+ action String
+ entity String
+ entityId String?
+ createdAt DateTime @default(now())
+ user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}

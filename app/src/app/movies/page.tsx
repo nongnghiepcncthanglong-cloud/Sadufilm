@@ -1,0 +1,3 @@
+import Link from 'next/link'; import { prisma } from '@/lib/prisma';
+export const dynamic='force-dynamic';
+export default async function Movies(){const movies=await prisma.movie.findMany({where:{status:'PUBLISHED'},include:{episodes:true},orderBy:{updatedAt:'desc'}});return <main className="shell section"><Link className="eyebrow" href="/">← SADUFILM</Link><h1>Thư viện phim</h1><div className="grid">{movies.map(m=><Link key={m.id} className="card" href={`/movies/${m.id}`} style={{backgroundImage:"linear-gradient(0deg,#080808 5%,transparent 70%),url('/tro-lai-1992-poster.jpg')",backgroundSize:'cover',backgroundPosition:'center'}}><div><b>{m.title}</b><p>{m.episodes.length} tập</p></div></Link>)}</div></main>}
