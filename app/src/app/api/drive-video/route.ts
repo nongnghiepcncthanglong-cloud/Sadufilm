@@ -1,7 +1,5 @@
 import { driveEpisodes, driveVideoUrl } from '@/lib/drive-catalog';
 
-export const runtime = 'edge';
-
 export async function GET(request: Request) {
   const fileId = new URL(request.url).searchParams.get('id');
   if (!fileId || !driveEpisodes.some((episode) => episode.driveFileId === fileId)) {
