@@ -2,7 +2,8 @@ export type DriveEpisode = {
   id: string;
   number: number;
   title: string;
-  driveFileId: string;
+  driveFileId?: string;
+  locked?: boolean;
 };
 
 export const driveEpisodes: DriveEpisode[] = [
@@ -17,6 +18,19 @@ export const driveEpisodes: DriveEpisode[] = [
   { id: 'drive-09', number: 9, title: 'Phiên chợ đầu', driveFileId: '1LGzWyEuW2hDLkdTwJfQhGjbcusMWzHx7' },
   { id: 'drive-10', number: 10, title: 'Cỏ rác giữa chợ', driveFileId: '18Vzc7rZKgfNOvapwCViMFNN-uN2ykHaO' },
   { id: 'drive-11', number: 11, title: 'Không thơm không lấy tiền', driveFileId: '1D8xFJ4Yq3glqghKI9ah3WSdMYaFIHgDx' },
+  { id: 'locked-12', number: 12, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-13', number: 13, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-14', number: 14, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-15', number: 15, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-16', number: 16, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-17', number: 17, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-18', number: 18, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-19', number: 19, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-20', number: 20, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-21', number: 21, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-22', number: 22, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-23', number: 23, title: 'Sắp ra mắt', locked: true },
+  { id: 'locked-24', number: 24, title: 'Sắp ra mắt', locked: true },
 ];
 
 export const driveMovie = {
